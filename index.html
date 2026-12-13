@@ -201,7 +201,7 @@ const TS={tile:160,gtile:120,pebble:150,slab:240,stone:160,grass:300};
 const geo=new THREE.BoxGeometry(1,1,1), mats={};
 const lin=c=>new THREE.Color(c).convertSRGBToLinear();
 const M=(c,o)=>mats[c+(o||'')]||(mats[c+(o||'')]=new THREE.MeshStandardMaterial(o?{color:lin(c),transparent:true,opacity:o,roughness:.05,metalness:.1,depthWrite:false}:{color:lin(c),roughness:.8}));
-const GLASS=new THREE.MeshStandardMaterial({color:lin('#9fbfcf'),transparent:true,opacity:.55,roughness:.05,metalness:.3,emissive:lin('#ffc77a'),emissiveIntensity:0,depthWrite:false});
+const GLASS=new THREE.MeshStandardMaterial({color:lin('#a9c6d4'),transparent:true,opacity:.42,roughness:.05,metalness:.3,emissive:lin('#ffc77a'),emissiveIntensity:0,depthWrite:false});
 const BULB=new THREE.MeshBasicMaterial({color:lin('#fff1d6'),toneMapped:false});
 function TM(n,w,h){
  const sz=TS[n],key=n+Math.round(w)+'x'+Math.round(h);
@@ -350,10 +350,9 @@ function walls(rooms,all,ops,base,h,lv,ext){
     W(s,e,0,sl);W(s,e,hd,h);
     if(hd>sl){
      const F=(a1,b1,z1,z2,t)=>seg(l.o,l.at,a1,b1,base+z1,base+z2,TEAK,t||24,lv);
-     F(s,e,sl,sl+8,28);F(s,e,hd-8,hd);F(s,s+8,sl,hd);F(e-8,e,sl,hd);
-     const np=Math.max(2,Math.round((e-s)/55));for(let i=1;i<np;i++){const x=s+(e-s)*i/np;F(x-3,x+3,sl,hd,20)}
-     seg(l.o,l.at,s+8,e-8,base+sl+8,base+hd-8,'glass',3,lv);
-     for(let z=sl+22;z<hd-10;z+=14)seg(l.o,l.at,s+8,e-8,base+z,base+z+2.5,'#ece7dc',8,lv,1);
+     F(s,e,sl,sl+5,26);F(s,e,hd-5,hd,22);F(s,s+5,sl,hd,22);F(e-5,e,sl,hd,22);
+     const np=Math.max(1,Math.round((e-s)/100));for(let i=1;i<np;i++){const x=s+(e-s)*i/np;F(x-2,x+2,sl,hd,18)}
+     seg(l.o,l.at,s+5,e-5,base+sl+5,base+hd-5,'glass',3,lv);
      const out=!sd.P?1:!sd.N?-1:0;
      if(out&&hd<h-15){
       const f=l.at+out*10,g=l.at+out*70;
