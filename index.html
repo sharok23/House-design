@@ -57,7 +57,7 @@ body.palopen .note{display:none}
  .grp{gap:4px;width:100%;flex-wrap:nowrap}button{min-height:42px;padding:0 4px;font-size:13px}.grp button{flex:1 1 0;white-space:nowrap}
  header p{display:none}h1{font-size:20px}.areas{margin-top:6px;gap:12px}.areas div{font-size:12px}.areas b{font-size:15px}
  body.walk header{display:none}
- #pad{right:auto;left:6px;width:160px;padding:8px;gap:6px}#joy,#joy2{width:116px;height:116px}#look{left:auto;right:6px;padding:8px}
+ #pad{right:auto;left:6px;width:128px;padding:6px;gap:5px}#joy{width:84px;height:84px}#knob{width:36px;height:36px;margin:-18px 0 0 -18px}#pad .wide{font-size:12px;min-height:40px}#pad select{min-height:40px;font-size:16px;padding:0 4px}
  #pal{left:6px;right:6px;width:auto;top:auto;max-height:52vh}#pad p,#pad label{display:none}#pad select{font-size:16px}
 }
 </style></head><body>
@@ -80,10 +80,6 @@ body.palopen .note{display:none}
   <button data-cam="aerial">3D</button><button data-cam="top">Top</button><button data-cam="front">Front</button><button id="walk">Walk</button>
  </div>
 </div>
-<div id="look" class="card" hidden>
- <div id="joy2" role="application" aria-label="Look joystick"><div id="knob2"></div></div>
- <span>Look around</span>
-</div>
 <div id="pal" class="card" hidden>
  <div class="ph"><h2>Colours</h2><button id="palx">Done</button></div>
  <p class="pl">Ready-made styles</p>
@@ -95,7 +91,7 @@ body.palopen .note{display:none}
  <label for="goto">Go to a room</label>
  <select id="goto"></select>
  <button class="wide" id="lvl">Go upstairs</button>
- <p>Push the joystick to walk. Drag the view to look around. W A S D keys also work.</p>
+ <p>Push the joystick to walk. Drag anywhere on the view to look around. W A S D keys also work.</p>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -250,12 +246,17 @@ scene.fog=new THREE.Fog(lin('#dfeaf0'),70,170);
  const grd=new THREE.Mesh(new THREE.PlaneGeometry(180,180),new THREE.MeshStandardMaterial({map:gt,roughness:1}));
  grd.rotation.x=-Math.PI/2;grd.position.y=-0.46;grd.receiveShadow=true;scene.add(grd);
  mesh(-230,-240,1150,2040,-46,-44.5,TM('slab',1380,2280),scene);
+ mesh(-230,1620,230,2040,-44.6,-44,TM('grass',460,420),scene);mesh(610,1600,1150,2040,-44.6,-44,TM('grass',540,440),scene);
+ for(let i=0;i<5;i++)box(640+i*95,1780,700+i*95,1840,-44,-43,'#d9d4ca',0,scene);
  box(-3000,2120,4000,2700,-46,-44,'#4b4d51',0,scene);
  const wall=(x1,y1,x2,y2)=>{box(x1,y1,x2,y2,-45,140,'#f2f0ea',0,scene);box(x1-3,y1-3,x2+3,y2+3,140,148,GREY,0,scene)};
  wall(-250,-260,1170,-240);wall(-250,-260,-230,2060);wall(1150,-260,1170,2060);
  wall(-250,2040,240,2060);wall(600,2040,1170,2060);
  for(const x of [240,600]){box(x-25,2025,x+25,2075,-45,180,GREY,0,scene)}
- for(let i=0;i<18;i++)box(270+i*17,2045,280+i*17,2055,-40,150,DARK,0,scene);
+ for(let z=-30;z<145;z+=17)box(268,2046,577,2054,z,z+12,'#8a5a33',0,scene);
+ box(262,2044,270,2056,-40,155,DARK,0,scene);box(575,2044,583,2056,-40,155,DARK,0,scene);
+ box(20,2034,220,2040,0,130,'#8a5a33',0,scene);box(60,2032,180,2034,70,100,'#e9e4da',0,scene);
+ for(const x of [10,230])box(x-4,2030,x+4,2034,120,132,BULB,0,scene);
  box(265,2043,580,2057,150,156,DARK,0,scene);
  // planters with plants
  const bed=(x1,y1,x2,y2)=>{box(x1,y1,x2,y2,-45,-15,GREY,0,scene);box(x1+5,y1+5,x2-5,y2-5,-15,-13,'#3b2d22',0,scene);for(let x=x1+30;x<x2-10;x+=55)plant(x,(y1+y2)/2+rnd(-10,10),-13,rnd(1.6,2.4),0,scene)};
@@ -325,7 +326,7 @@ function leaf(o,at,a,b,base,side,c){
  else{g.position.copy(P3(at,a,base));g.rotation.y=-Math.PI/2+side*ang}
  group.add(g);return g;
 }
-const PRI={bed:1,wc:1,wet:1,kit:1,draw:1};
+const PRI={bed:1,wc:1,wet:1,kit:1,draw:1},CUR={bed:1,draw:1,lounge:1,din:1};
 function walls(rooms,all,ops,base,h,lv,ext){
  for(const l of lines(rooms))for(const [a,b] of l.iv){
   const os=ops.filter(p=>p[0]===l.o&&p[1]===l.at&&p[2]<b&&p[3]>a).sort((p,q)=>p[2]-q[2]);
@@ -353,6 +354,9 @@ function walls(rooms,all,ops,base,h,lv,ext){
      F(s,e,sl,sl+5,26);F(s,e,hd-5,hd,22);F(s,s+5,sl,hd,22);F(e-5,e,sl,hd,22);
      const np=Math.max(1,Math.round((e-s)/100));for(let i=1;i<np;i++){const x=s+(e-s)*i/np;F(x-2,x+2,sl,hd,18)}
      seg(l.o,l.at,s+5,e-5,base+sl+5,base+hd-5,'glass',3,lv);
+     if(h>=H)for(const [R0,d] of [[sd.P,1],[sd.N,-1]])if(R0&&CUR[R0.k]){const c=l.at+d*17;
+      const cb=(a1,b1,z1,z2,col)=>l.o==='h'?box(a1,c-3,b1,c+3,z1,z2,col):box(c-3,a1,c+3,b1,z1,z2,col);
+      cb(s-32,s+4,base+3,base+H-18,'#e6dac4');cb(e-4,e+32,base+3,base+H-18,'#e6dac4');cb(s-38,e+38,base+H-18,base+H-14,DARK)}
      const out=!sd.P?1:!sd.N?-1:0;
      if(out&&hd<h-15){
       const f=l.at+out*10,g=l.at+out*70;
@@ -410,10 +414,14 @@ function furn(r,b,top,ceil){
  const WOOD='#8a5a33',CREAM='#ece5d8';
  const down=pts=>{if(ceil)for(const [x,y] of pts)cyl(x,y,b+H-1.5,b+H,5,5,BULB,group,10)};
  const fan=(x,y)=>{if(!ceil)return;cyl(x,y,b+H-40,b+H,1.5,1.5,DARK);cyl(x,y,b+H-45,b+H-35,9,9,'#4a3a2c');for(let i=0;i<3;i++){const p=new THREE.Group();p.position.copy(P3(x,y,b+H-40));p.rotation.y=i*2.09+.3;const bl=new THREE.Mesh(geo,M('#5a4130'));bl.scale.set(.62,.01,.12);bl.position.x=.36;p.add(bl);group.add(p)}};
+ if(ceil&&(k==='bed'||k==='draw'||k==='din'||k==='lounge')){const w=40,z1=b+H-22,z2=b+H;
+  box(x1,y1,x2,y1+w,z1,z2,'#fbfaf7');box(x1,y2-w,x2,y2,z1,z2,'#fbfaf7');box(x1,y1+w,x1+w,y2-w,z1,z2,'#fbfaf7');box(x2-w,y1+w,x2,y2-w,z1,z2,'#fbfaf7');
+  box(x1+w,y1+w,x2-w,y1+w+3,z1-1,z1,BULB);box(x1+w,y2-w-3,x2-w,y2-w,z1-1,z1,BULB);box(x1+w,y1+w,x1+w+3,y2-w,z1-1,z1,BULB);box(x2-w-3,y1+w,x2-w,y2-w,z1-1,z1,BULB)}
  if(k==='bed'){
   const e=r.bw==='e',X=(p,q)=>e?[x2-q,x2-p]:[x1+p,x1+q];
   let [a,c]=X(10,14);box(a,cy-150,c,cy+150,b,b+T(250),WOOD);
   [a,c]=X(14,24);box(a,cy-100,c,cy+100,b,b+115,'#e3d8c6');
+  if(top>200){[a,c]=X(14,17);box(a,cy-55,c,cy+55,b+140,b+205,'#2b2d30');[a,c]=X(17,18);box(a,cy-50,c,cy+50,b+145,b+200,'#efe8dc');[a,c]=X(18,19);box(a,cy-30,c,cy+20,b+155,b+190,r.bs)}
   [a,c]=X(18,220);box(a,cy-95,c,cy+95,b,b+32,WOOD);box(a,cy-92,c,cy+92,b+32,b+54,CREAM);
   [a,c]=X(150,200);box(a,cy-95,c,cy+95,b+53,b+56,r.bs);
   [a,c]=X(26,60);box(a,cy-82,c,cy-8,b+54,b+68,'#ffffff');box(a,cy+8,c,cy+82,b+54,b+68,'#ffffff');
@@ -603,7 +611,7 @@ function sync(){
  $('#roof').textContent=ROOFN[st.roof];$('#roof').setAttribute('aria-pressed',st.roof!=='none');
  $('#cut').setAttribute('aria-pressed',st.cut);
  $('#lab').setAttribute('aria-pressed',st.lab);$('#walk').setAttribute('aria-pressed',st.walk);
- $('#pad').hidden=!st.walk;$('#look').hidden=!st.walk;document.body.classList.toggle('walk',st.walk);padPos();$('#lvl').textContent=st.lvl?'Go downstairs':'Go upstairs';
+ $('#pad').hidden=!st.walk;document.body.classList.toggle('walk',st.walk);padPos();$('#lvl').textContent=st.lvl?'Go downstairs':'Go upstairs';
 }
 function apply(){sync();build();mood()}
 
@@ -652,7 +660,7 @@ $('#palb').onclick=()=>palShow($('#pal').hidden);$('#palx').onclick=()=>palShow(
 const wp={x:400,y:1460,yaw:0,pitch:0};const keys={};
 function place(){const b=st.lvl?FL:0;cam.position.set((wp.x-OX)*S,(b+160)*S,(wp.y-OZ)*S);cam.rotation.set(wp.pitch,wp.yaw,0,'YXZ')}
 function startWalk(){
- st.walk=true;st.cut=false;st.roof='flat';st.view='all';ctl.enabled=false;cam.fov=70;cam.updateProjectionMatrix();
+ st.walk=true;st.cut=false;st.roof='flat';st.view='all';ctl.enabled=false;walkFov();
  Object.assign(wp,st.lvl?{x:465,y:560,yaw:Math.PI,pitch:0}:{x:380,y:1620,yaw:0,pitch:0});apply();place();
  document.querySelectorAll('[data-cam]').forEach(b=>b.setAttribute('aria-pressed',false));
 }
@@ -669,28 +677,35 @@ function stick(el,kn){const v={x:0,y:0};
  el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);mv(e)});
  el.addEventListener('pointermove',e=>{if(el.hasPointerCapture(e.pointerId))mv(e)});
  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);return v}
-const joy=stick($('#joy'),$('#knob')),look=stick($('#joy2'),$('#knob2'));
+const joy=stick($('#joy'),$('#knob'));
 const ROOMS=[...GF.map(r=>[r,0]),...FF.map(r=>[r,1])].filter(([r])=>r.n&&r.k!=='stair');
 $('#goto').innerHTML='<option value="">Choose a room…</option>'+ROOMS.map(([r,l],i)=>`<option value="${i}">${l?'First floor':'Ground floor'}: ${r.n}${r.d&&/×/.test(r.d)?' ('+r.d+')':''}</option>`).join('');
 $('#goto').onchange=e=>{const v=e.target.value;if(v==='')return;const [r,l]=ROOMS[+v];st.lvl=l;
- const cx=(r.x1+r.x2)/2,cy=(r.y1+r.y2)/2;let x=cx,y=r.y2-40;if(r.k==='sit'){y=r.y2+60}
- if(r.k==='court'){y=r.y2+60;x=455}
- if(r.k==='bed'){x=r.bw==='e'?r.x1+110:r.x2-110;y=r.y2-60}
- Object.assign(wp,{x,y,yaw:Math.atan2(-(cx-x),-(cy-y)),pitch:-.15});sync();place();e.target.value=''};
+ const cx=(r.x1+r.x2)/2,cy=(r.y1+r.y2)/2;let x=cx,y=r.y2-40,best=-1;
+ const all=l?FF:GF,good={hall:3,lounge:3,din:3,draw:2,sit:2,kit:1};
+ for(const p of (l?FO:GO)){if(p[4]==='win')continue;const m=(p[2]+p[3])/2;let px,py,ox,oy;
+  if(p[0]==='h'&&(p[1]===r.y1||p[1]===r.y2)&&m>r.x1&&m<r.x2){const d=p[1]===r.y1?1:-1,k=Math.min(110,r.y2-r.y1-35);px=Math.min(m+15,r.x2-30);py=p[1]+d*k;ox=m;oy=p[1]-d*30}
+  else if(p[0]==='v'&&(p[1]===r.x1||p[1]===r.x2)&&m>r.y1&&m<r.y2){const d=p[1]===r.x1?1:-1,k=Math.min(110,r.x2-r.x1-35);px=p[1]+d*k;py=Math.min(m+15,r.y2-30);ox=p[1]-d*30;oy=m}
+  else continue;
+  const o=roomAt(all,ox,oy),sc=p[4]==='main'?4:o?good[o.k]||0:1;if(sc>best){best=sc;x=px;y=py}}
+ if(r.k==='sit'){x=cx;y=r.y2+70}
+ if(r.k==='court'){y=r.y2+40;x=455}
+ const tx=x<cx?r.x2-30:r.x1+30,ty=y<cy?r.y2-30:r.y1+30;
+ Object.assign(wp,{x,y,yaw:Math.atan2(-((cx+tx)/2-x),-((cy+ty)/2-y)),pitch:-.12});sync();place();e.target.value=''};
 let drag=null;
 cv.addEventListener('pointerdown',e=>{if(st.walk){drag={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId)}});
 cv.addEventListener('pointermove',e=>{if(!drag)return;wp.yaw+=(e.clientX-drag.x)*.005;wp.pitch=Math.max(-1.2,Math.min(1.2,wp.pitch+(e.clientY-drag.y)*.005));drag={x:e.clientX,y:e.clientY};place()});
 cv.addEventListener('pointerup',()=>drag=null);
 
-function padPos(){const h=($('#bar').offsetHeight+18)+'px';$('#pad').style.bottom=h;$('#look').style.bottom=h;if(innerWidth<=700)$('#pal').style.bottom=h;else $('#pal').style.bottom=''}
-function size(){padPos();const w=innerWidth,h=innerHeight;rd.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+function padPos(){const h=($('#bar').offsetHeight+18)+'px';$('#pad').style.bottom=h;if(innerWidth<=700)$('#pal').style.bottom=h;else $('#pal').style.bottom=''}
+function walkFov(){const hf=105*Math.PI/180;cam.fov=Math.max(75,Math.min(105,2*Math.atan(Math.tan(hf/2)/cam.aspect)*180/Math.PI));cam.updateProjectionMatrix()}
+function size(){padPos();const w=innerWidth,h=innerHeight;rd.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(st.walk)walkFov()}
 addEventListener('resize',size);
 
 let last=performance.now();
 function loop(now){
  const dt=Math.min((now-last)/1000,.1);last=now;
  if(st.walk){
-  if(Math.abs(look.x)>.05||Math.abs(look.y)>.05){wp.yaw-=look.x*2*dt;wp.pitch=Math.max(-1.2,Math.min(1.2,wp.pitch-look.y*1.3*dt));place()}
   const f=Math.max(-1,Math.min(1,(keys.f||0)-(keys.b||0)-joy.y)),s=Math.max(-1,Math.min(1,(keys.r||0)-(keys.l||0)+joy.x));
   if(Math.abs(f)>.05||Math.abs(s)>.05){
    const d=220*dt,sy=Math.sin(wp.yaw),cy=Math.cos(wp.yaw);
