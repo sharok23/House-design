@@ -167,7 +167,7 @@ const rd=new THREE.WebGLRenderer({canvas:cv,antialias:true});
 const MOB=matchMedia('(pointer:coarse)').matches||innerWidth<700;
 rd.setPixelRatio(Math.min(devicePixelRatio,MOB?1.5:2));
 rd.outputEncoding=THREE.sRGBEncoding;rd.toneMapping=THREE.ACESFilmicToneMapping;rd.toneMappingExposure=1.05;
-rd.shadowMap.enabled=true;rd.shadowMap.type=THREE.PCFSoftShadowMap;
+rd.shadowMap.enabled=true;rd.shadowMap.type=THREE.PCFShadowMap;
 const scene=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(42,1,0.5,320);
 const ctl=new THREE.OrbitControls(cam,cv);
@@ -176,7 +176,7 @@ ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI/2-0.02;ctl.target.set(0,2.6,0);
 const hemi=new THREE.HemisphereLight(0xdfeaff,0x6d5f48,0.6);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff0d8,1.3);
 sun.castShadow=true;sun.shadow.mapSize.set(MOB?1024:2048,MOB?1024:2048);
-Object.assign(sun.shadow.camera,{left:-18,right:18,top:18,bottom:-18,near:1,far:80});sun.shadow.bias=-0.001;sun.shadow.normalBias=0.045;
+Object.assign(sun.shadow.camera,{left:-18,right:18,top:18,bottom:-18,near:1,far:80});sun.shadow.bias=-0.001;sun.shadow.normalBias=0.065;sun.shadow.radius=3;
 scene.add(sun);scene.add(sun.target);
 
 // procedural textures
@@ -210,9 +210,10 @@ function TM(n,w,h){
  if(!mats[key]){const t=TX[n].clone();t.needsUpdate=true;t.repeat.set(w/sz,h/sz);mats[key]=new THREE.MeshStandardMaterial({map:t,roughness:n==='tile'?.25:.9})}
  return mats[key];
 }
+let ZN=0;
 function mesh(x1,y1,x2,y2,z1,z2,mat,par){
- const m=new THREE.Mesh(geo,mat);
- m.scale.set((x2-x1)*S,(z2-z1)*S,(y2-y1)*S);
+ const m=new THREE.Mesh(geo,mat),e=2*(.04+(ZN++*.618034)%1*.22);
+ m.scale.set((x2-x1+e)*S,(z2-z1+e)*S,(y2-y1+e)*S);
  m.position.set(((x1+x2)/2-OX)*S,(z1+z2)/2*S,((y1+y2)/2-OZ)*S);
  if(!(mat.transparent||mat===BULB)){m.castShadow=true;m.receiveShadow=true}
  (par||group).add(m);return m;
@@ -525,11 +526,11 @@ function furn(r,b,top,ceil){
  }
  if(k==='stair'&&b===0){
   const n=9,rz=FL/18,run=25;
-  const st=(x1,y1,x2,y2,z)=>{box(x1,y1,x2,y2,0,z-4,'#f1ede6');box(x1-2,y1,x2+2,y2,z-4,z,'#9a6a3e')};
+  const st=(x1,y1,x2,y2,z)=>{box(x1,y1+.6,x2,y2-.6,0,z-4.5,'#f1ede6').castShadow=false;box(x1-2,y1,x2+2,y2,z-4,z,'#9a6a3e')};
   for(let i=0;i<n;i++)st(620+run*i,650,620+run*(i+1),752,rz*(i+1));
   st(845,510,914,752,rz*9);
   for(let j=0;j<n;j++)st(845-run*(j+1),510,845-run*j,610,rz*(10+j));
-  box(620,612,845,648,0,rz*9,'#f1ede6');
+  box(620,610,845,650,0,rz*9,'#f1ede6');
   box(620,629,845,631,rz*9,rz*9+95,'#d5e6ec',.3);box(620,627,845,633,rz*9+95,rz*9+100,'#9a6a3e');
  }
  if(k==='stair'&&b>0){
@@ -594,13 +595,13 @@ function build(){
  if(!st.cut){
   // rounded projecting frame around the front bedroom window (as in the photo)
   const rr=(sh,x1,z1,x2,z2,r,hole)=>{const p=hole?new THREE.Path():sh;p.moveTo(x1+r,z1);p.lineTo(x2-r,z1);p.quadraticCurveTo(x2,z1,x2,z1+r);p.lineTo(x2,z2-r);p.quadraticCurveTo(x2,z2,x2-r,z2);p.lineTo(x1+r,z2);p.quadraticCurveTo(x1,z2,x1,z2-r);p.lineTo(x1,z1+r);p.quadraticCurveTo(x1,z1,x1+r,z1);return p};
-  const fx1=102,fx2=498,fz1=FL+6,fz2=FL+H-4,fsh=new THREE.Shape();rr(fsh,fx1,fz1,fx2,fz2,70);fsh.holes.push(rr(null,fx1+26,fz1+26,fx2-26,fz2-26,48,1));
+  const fx1=102,fx2=498,fz1=FL+6,fz2=FL+H-4,fsh=new THREE.Shape();rr(fsh,fx1,fz1,fx2,fz2,70);fsh.holes.push(rr(null,fx1+16,fz1+16,fx2-16,fz2-16,56,1));
   const fg=new THREE.ExtrudeGeometry(fsh,{depth:80*S,bevelEnabled:false,curveSegments:10});fg.scale(S,S,1);
   const fm=new THREE.Mesh(fg,[M('#f1dcb0'),M('#d9bf92')]);fm.position.set(-OX*S,0,(1478-OZ)*S);fm.castShadow=fm.receiveShadow=true;group.add(fm);
-  {const ps=new THREE.Shape();rr(ps,fx1+24,fz1+24,fx2-24,fz2-24,50);const wh=new THREE.Path();wh.moveTo(175,FL+40);wh.lineTo(425,FL+40);wh.lineTo(425,FL+245);wh.lineTo(175,FL+245);wh.lineTo(175,FL+40);ps.holes.push(wh);
+  {const ps=new THREE.Shape();rr(ps,fx1+14,fz1+14,fx2-14,fz2-14,57);const wh=new THREE.Path();wh.moveTo(175,FL+40);wh.lineTo(425,FL+40);wh.lineTo(425,FL+245);wh.lineTo(175,FL+245);wh.lineTo(175,FL+40);ps.holes.push(wh);
    const pg=new THREE.ExtrudeGeometry(ps,{depth:4*S,bevelEnabled:false,curveSegments:12});pg.scale(S,S,1);const pm=new THREE.Mesh(pg,M('#c9b398'));pm.position.set(-OX*S,0,(1480-OZ)*S);pm.receiveShadow=true;group.add(pm)}
-  for(const x of [190,265,335,410])cyl(x,1530,fz2-27.5,fz2-26,5,5,BULB,group,10);
-  for(const x of [190,265,335,410])wash(x,1490,fz2-30,70,150);
+  for(const x of [190,265,335,410])cyl(x,1530,fz2-17.5,fz2-16,5,5,BULB,group,10);
+  for(const x of [190,265,335,410])wash(x,1490,fz2-20,70,150);
   for(const x of [540,670])wash(x,1279,FL+H-2,80,190);
   for(const x of [580,730,870])wash(x,1245,H-14,90,180);
   for(const x of [160,420])wash(x,1355,H-14,90,190);wash(290,1355,H-14,70,110);
