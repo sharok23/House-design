@@ -551,6 +551,7 @@ function build(){
  const v=st.view,cutH=110,roofOn=st.roof!=='none',cutG=st.cut&&v==='gf';
  // plinth, courtyard pit, front steps with strip lights
  for(const r of GF)box(r.k==='sit'?r.x1:r.x1-12,r.y1-12,r.k==='sit'?r.x2:r.x2+12,r.y2+12,-45,r.k==='court'?-15:0,r.k==='sit'?'#d9d4ca':GREY);
+ for(const [y,z] of [[18,-15],[-12,-30]]){box(92,y,188,y+30,-45,z,'#d9d4ca');box(94,y-1,186,y+2,z-5,z-3,BULB)}
  for(const [y,z] of [[1500,-15],[1530,-30]]){box(100,y,556,y+30,-45,z,'#d9d4ca');box(102,y+28,554,y+31,z-5,z-3,BULB)}
  if(!cutG&&(v!=='gf'||roofOn)){
   box(60,1230,960,1508,H-12,FL-3,WHITE);box(60,1508,960,1526,H-14,FL+2,GREY);box(42,1230,60,1526,H-14,FL+2,GREY);box(960,1230,978,1526,H-14,FL+2,GREY);
