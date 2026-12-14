@@ -529,6 +529,11 @@ function build(){
  // plinth, courtyard pit, front steps with strip lights
  for(const r of GF)box(r.x1-12,r.y1-12,r.x2+12,r.y2+12,-45,r.k==='court'?-15:0,r.k==='sit'?'#d9d4ca':GREY);
  for(const [y,z] of [[1500,-15],[1530,-30]]){box(140,y,610,y+30,-45,z,'#d9d4ca');box(142,y+28,608,y+31,z-5,z-3,BULB)}
+ if(!cutG&&(v!=='gf'||roofOn)){
+  box(60,1230,960,1508,H-12,FL-3,WHITE);box(60,1508,960,1526,H-14,FL+2,GREY);box(42,1230,60,1526,H-14,FL+2,GREY);box(960,1230,978,1526,H-14,FL+2,GREY);
+  box(900,1470,944,1508,0,H-12,WHITE);
+  for(const x of [770,870])cyl(x,1470,H-13.5,H-12,5,5,BULB,group,10);
+ }
  const ceil0=!cutG&&(v!=='gf'||roofOn);
  level(GF,GO,0,cutG?cutH:H,0,st.lab&&v==='gf',WHITE,ceil0);
  if(v==='gf'&&!roofOn)return;
@@ -574,7 +579,8 @@ function build(){
   // wood cladding on the wall behind the balcony, up to the roof
   box(480,1270,742,1274,FL,FL+H,TM('wood',262,H));
   // boxed window with slats on the right
-  const BX='#5b4a3e';box(745,1270,915,1315,FL+60,FL+78,BX);box(745,1270,915,1315,FL+222,FL+240,BX);box(745,1270,763,1315,FL+78,FL+222,BX);box(897,1270,915,1315,FL+78,FL+222,BX);
+  box(730,1260,935,1420,H-12,FL+12,WHITE);
+  const BX='#5b4a3e';box(745,1270,925,1345,FL+60,FL+78,BX);box(745,1270,925,1345,FL+222,FL+240,BX);box(745,1270,763,1345,FL+78,FL+222,BX);box(907,1270,925,1345,FL+78,FL+222,BX);
   for(const x of [876,886])box(x,1276,x+5,1282,FL+78,FL+222,'#e9dcc6');box(871,1272,897,1275,FL+78,FL+222,'#7a5a3e');
  }
  if(roofOn&&!st.cut){
@@ -582,10 +588,10 @@ function build(){
   for(const r of top){box(r.x1-60,r.y1-60,r.x2+60,r.y2+60,FL+H,FL+H+30,TRIM);box(r.x1-60,r.y1-60,r.x2+60,r.y2+60,FL+H+30,FL+H+34,'#2a2b2d')}
   const RZ=FL+H+34;
   if(st.roof!=='tile'){
-  box(470,960,860,1290,RZ,RZ+95,WHITE);
-  box(470,1290,860,1294,RZ,RZ+95,TM('wood',390,95));
-  box(440,930,900,1345,RZ+95,RZ+122,TRIM);box(440,930,900,1345,RZ+122,RZ+126,'#2a2b2d');
-  for(const x of [520,620,720,820])cyl(x,1325,RZ+93.5,RZ+95,5,5,BULB,group,10);}
+  box(470,960,860,1290,RZ,RZ+75,WHITE);
+  box(470,1290,860,1294,RZ,RZ+75,TM('wood',390,75));
+  box(440,930,900,1345,RZ+75,RZ+102,TRIM);box(440,930,900,1345,RZ+102,RZ+106,'#2a2b2d');
+  for(const x of [520,620,720,820])cyl(x,1325,RZ+73.5,RZ+75,5,5,BULB,group,10);}
   for(const [o,at,a,b,d] of ext(top,top)){
    const off=at+d*45;for(let t=a+40;t<b-20;t+=130)cyl(o==='h'?t:off,o==='h'?off:t,FL+H-1.5,FL+H,5,5,BULB,group,10);
   }
@@ -612,8 +618,8 @@ function mood(){
 // camera presets
 function view(n){
  const k=cam.aspect<1?1.6:1;
- const p={aerial:[12,8.5,20],top:[0,30,.01],front:[1.5,2.4,21]}[n];
- cam.position.set(p[0]*k,p[1]*k,p[2]*k);ctl.target.set(0,n==='top'?0:2.8,0);ctl.update();
+ if(n==='front'){const t=Math.tan(21*Math.PI/180),d=Math.max(12.5,5.6/(t*cam.aspect));cam.position.set(.5,2.4,7.7+d);ctl.target.set(.5,3.7,7);ctl.update()}
+ else{const p={aerial:[12,8.5,20],top:[0,30,.01]}[n];cam.position.set(p[0]*k,p[1]*k,p[2]*k);ctl.target.set(0,n==='top'?0:2.8,0);ctl.update()}
  document.querySelectorAll('[data-cam]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cam===n&&!st.walk));
 }
 function sync(){
