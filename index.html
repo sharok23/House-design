@@ -518,7 +518,12 @@ function furn(r,b,top,ceil){
   for(const [x,y] of [[25,710],[345,710],[25,990],[345,990]])cyl(x,y,-15,-8,5,5,BULB,group,8);
  }
  if(k==='sit'){
-  box(x1+4,y2-28,x1+30,y2-2,b,H,WHITE);box(x2-30,y2-28,x2-4,y2-2,b,H,WHITE);box(x2-22,y1+2,x2-8,y2-28,b,b+6,DARK);box(x2-22,y1+2,x2-8,y2-28,H-20,H-12,DARK);for(let y=y1+8;y<y2-34;y+=15)box(x2-21,y,x2-9,y+7,b+6,H-20,'#9a5e2c');box(x2-20,y1+4,x2-10,y2-30,b+6,b+7.5,BULB);
+  box(x1+4,y2-28,x1+30,y2-2,b,H,WHITE);box(x2-30,y2-28,x2-4,y2-2,b,H,WHITE);{const u1=y1+2,u2=y2-28,v1=b,v2=H-12,js=new THREE.Shape();js.moveTo(u1,v1);js.lineTo(u2,v1);js.lineTo(u2,v2);js.lineTo(u1,v2);js.lineTo(u1,v1);
+   const cw=(u2-u1-20)/5,rows=Math.floor((v2-v1-20)/cw);const vo=v1+(v2-v1-rows*cw)/2;
+   for(let r=0;r<rows;r++)for(let c=0;c<5;c++){const cu=u1+10+cw*(c+.5),cv=vo+cw*(r+.5),d=cw*.47,q=cw*.2,h=new THREE.Path();
+    h.moveTo(cu,cv-d);h.lineTo(cu+q,cv-q);h.lineTo(cu+d,cv);h.lineTo(cu+q,cv+q);h.lineTo(cu,cv+d);h.lineTo(cu-q,cv+q);h.lineTo(cu-d,cv);h.lineTo(cu-q,cv-q);h.lineTo(cu,cv-d);js.holes.push(h)}
+   const jg=new THREE.ExtrudeGeometry(js,{depth:8*S,bevelEnabled:false});jg.scale(S,S,1);const jm=new THREE.Mesh(jg,M('#efe6d6'));jm.rotation.y=-Math.PI/2;jm.position.set((x2-8-OX)*S,0,-OZ*S);jm.castShadow=jm.receiveShadow=true;group.add(jm);
+   box(x2-19,u1+2,x2-14,u2-2,b,b+1.5,BULB);}
   chair(155,y1+75,b,.25);chair(265,y1+75,b,-.25);
   cyl(210,y1+80,b,b+42,3,3,'#5e3820');cyl(210,y1+80,b+42,b+46,22,22,'#8e5a2b');for(const a of [0,2.1,4.2])box(210+Math.cos(a)*14-2,y1+80+Math.sin(a)*14-2,210+Math.cos(a)*14+2,y1+80+Math.sin(a)*14+2,b,b+42,'#5e3820');
   box(284,y1+10,294,y1+18,b+175,b+205,DARK);box(286,y1+18,292,y1+19,b+178,b+202,BULB);
