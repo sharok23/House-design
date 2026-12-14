@@ -518,7 +518,7 @@ function furn(r,b,top,ceil){
   for(const [x,y] of [[25,710],[345,710],[25,990],[345,990]])cyl(x,y,-15,-8,5,5,BULB,group,8);
  }
  if(k==='sit'){
-  box(x1+4,y2-28,x1+30,y2-2,b,H,WHITE);box(x2-24,y1+2,x2,y2-2,b,H-12,'#8d887d');
+  box(x1+4,y2-28,x1+30,y2-2,b,H,WHITE);box(x2-30,y2-28,x2-4,y2-2,b,H,WHITE);box(x2-22,y1+2,x2-8,y2-28,b,b+6,DARK);box(x2-22,y1+2,x2-8,y2-28,H-20,H-12,DARK);for(let y=y1+8;y<y2-34;y+=15)box(x2-21,y,x2-9,y+7,b+6,H-20,'#9a5e2c');box(x2-20,y1+4,x2-10,y2-30,b+6,b+7.5,BULB);
   chair(155,y1+75,b,.25);chair(265,y1+75,b,-.25);
   cyl(210,y1+80,b,b+42,3,3,'#5e3820');cyl(210,y1+80,b+42,b+46,22,22,'#8e5a2b');for(const a of [0,2.1,4.2])box(210+Math.cos(a)*14-2,y1+80+Math.sin(a)*14-2,210+Math.cos(a)*14+2,y1+80+Math.sin(a)*14+2,b,b+42,'#5e3820');
   box(284,y1+10,294,y1+18,b+175,b+205,DARK);box(286,y1+18,292,y1+19,b+178,b+202,BULB);
