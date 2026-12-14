@@ -141,15 +141,15 @@ const GO=[
  ['v',0,150,270,'win',100,210],['h',60,280,440,'win',110,210],['v',0,420,630,'win',75,220],
  ['h',0,650,800,'win',75,220],['v',914,120,280,'win',75,220],['v',914,400,460,'win',160,210],
  ['v',914,580,700,'win',120,200],['v',914,800,860,'win',160,210],['v',914,990,1160,'win',75,220],
- ['h',1230,630,840,'win',60,225,'nos fr'],['h',690,40,330,'win',30,240],['v',370,730,970,'win',30,240],
- ['h',1010,160,350,'win',75,220],['v',120,1080,1260,'win',75,220],['h',1340,140,280,'win',50,225,'fr']
+ ['h',1230,630,840,'win',60,225,'nos dh cur'],['h',690,40,330,'win',30,240],['v',370,730,970,'win',30,240],
+ ['h',1010,160,350,'win',75,220],['v',120,1080,1260,'win',75,220],['h',1340,140,280,'win',50,225,'dh cur']
 ];
 const FO=[
  ['h',500,390,470,'door'],['v',560,510,750,'open'],['v',560,770,890,'open'],['h',900,665,735,'door'],
- ['h',900,575,645,'door'],['v',480,1290,1380,'door'],['h',1260,770,870,'win',80,215,'nos grid'],['h',1130,390,460,'door'],['h',1130,220,290,'door'],
+ ['h',900,575,645,'door'],['v',480,1290,1380,'door'],['h',1260,770,870,'win',80,215,'nos grid cur'],['h',1130,390,460,'door'],['h',1130,220,290,'door'],
  ['v',914,580,700,'win',120,200],['v',914,800,860,'win',160,210],['v',914,980,1180,'win',75,220],
  ['v',370,560,980,'win',75,220],['v',120,1030,1110,'win',160,210],['v',120,1200,1400,'win',75,220],
- ['h',1470,175,425,'win',40,245,'nos dk'],['h',1010,180,320,'win',160,210]
+ ['h',1470,175,425,'win',40,245,'nos dk cur'],['h',1010,180,320,'win',160,210]
 ];
 
 // colours
@@ -386,11 +386,16 @@ function walls(rooms,all,ops,base,h,lv,ext){
     W(s,e,0,sl);W(s,e,hd,h);
     if(hd>sl){
      const FC=/dk/.test(opt)?'#1f1f21':/wh/.test(opt)?'#f4f2ee':TEAK,F=(a1,b1,z1,z2,t)=>seg(l.o,l.at,a1,b1,base+z1,base+z2,FC,t||24,lv);
-     const fw=/slim/.test(opt)?3.5:/fr/.test(opt)?6:5;F(s,e,sl,sl+fw,26);F(s,e,hd-fw,hd,22);F(s,s+fw,sl,hd,22);F(e-fw,e,sl,hd,22);
-     const np=/fr/.test(opt)?1:Math.max(1,Math.round((e-s)/(/grid/.test(opt)?55:/slim/.test(opt)?70:100)));for(let i=1;i<np;i++){const x=s+(e-s)*i/np;F(x-2,x+2,sl,hd,18)}
+     const fw=/slim/.test(opt)?3.5:/fr/.test(opt)?6:/dh/.test(opt)?8:5;F(s,e,sl,sl+fw,26);F(s,e,hd-fw,hd,22);F(s,s+fw,sl,hd,22);F(e-fw,e,sl,hd,22);
+     const np=/fr|dh/.test(opt)?1:Math.max(1,Math.round((e-s)/(/grid/.test(opt)?55:/slim/.test(opt)?70:100)));for(let i=1;i<np;i++){const x=s+(e-s)*i/np;F(x-2,x+2,sl,hd,18)}
+     if(/dh/.test(opt)){const nc=2,zm=(sl+hd)/2,g=11;F(s,e,zm-2.5,zm+2.5,22);for(let i=0;i<nc;i++){const a1=s+(e-s)*i/nc,b1=s+(e-s)*(i+1)/nc;
+       if(i)F(a1-3,a1+3,sl,hd,22);const c1=a1+(i?3:fw),c2=b1-(i<nc-1?3:fw);
+       for(const x of [c1+g,c2-g])F(x-1.2,x+1.2,sl+fw,hd-fw,6);F(c1,c2,hd-fw-g-1.2,hd-fw-g+1.2,6);F(c1,c2,sl+fw+g-1.2,sl+fw+g+1.2,6)}
+      const o2=l.at+10.5,CS=TEAK,RV='#5a3a22';if(l.o==='h'){box(s-11,o2-.2,e+11,o2+.6,base+hd+10,base+hd+11,RV);box(s-11,o2-.2,s-10,o2+.6,base+sl-8,base+hd+11,RV);box(e+10,o2-.2,e+11,o2+.6,base+sl-8,base+hd+11,RV);box(s-10,o2,e+10,o2+4,base+hd,base+hd+10,CS);box(s-10,o2,s,o2+4,base+sl-6,base+hd,CS);box(e,o2,e+10,o2+4,base+sl-6,base+hd,CS);box(s-13,o2,e+13,o2+7,base+sl-8,base+sl,CS)}}
      if(/fr/.test(opt)){const nl=Math.max(2,Math.round((e-s)/52));for(let i=0;i<nl;i++){const a1=s+(e-s)*i/nl,b1=s+(e-s)*(i+1)/nl,xm=(a1+b1)/2;
        if(i)F(a1-2,a1+2,sl,hd,20);for(const f of [1/3,2/3]){const z=sl+(hd-sl)*f;F(a1,b1,z-1,z+1,8)}
-       if(i===0||i===nl-1){seg(l.o,l.at-7,a1+3,b1-3,base+sl+4,base+hd-4,'#f1e6d0',1.5,lv,.88);for(let x=a1+7;x<b1-5;x+=6)seg(l.o,l.at-6.2,x,x+1.5,base+sl+4,base+hd-4,'#dccdb1',.6,lv,.9)}}}
+       if(i===0||i===nl-1){seg(l.o,l.at-5,a1+3,b1-3,base+sl+4,base+hd-4,'#ead6b0',1.5,lv,1);for(let x=a1+6;x<b1-4;x+=5)seg(l.o,l.at-3.9,x,x+1.8,base+sl+4,base+hd-4,'#c9ad80',.6,lv,1)}}}
+     if(/cur/.test(opt)){const cw=Math.min(55,(e-s)*.3);for(const [a1,b1] of [[s+4,s+4+cw],[e-4-cw,e-4]]){seg(l.o,l.at-5,a1,b1,base+sl+3,base+hd-3,'#ead6b0',1.5,lv,1);for(let x=a1+3;x<b1-3;x+=5)seg(l.o,l.at-3.9,x,x+1.8,base+sl+3,base+hd-3,'#c9ad80',.6,lv,1)}}
      if(/grid/.test(opt))for(const i of [0,np-1]){const a1=s+(e-s)*i/np,b1=s+(e-s)*(i+1)/np;for(let z=sl+35;z<hd-15;z+=35)F(a1,b1,z,z+2.5,10)}
      seg(l.o,l.at,s+5,e-5,base+sl+5,base+hd-5,'glass',3,lv);
      if(h>=H)for(const [R0,d] of [[sd.P,1],[sd.N,-1]])if(R0&&CUR[R0.k]){const c=l.at+d*17;
