@@ -169,7 +169,7 @@ rd.setPixelRatio(Math.min(devicePixelRatio,MOB?1.5:2));
 rd.outputEncoding=THREE.sRGBEncoding;rd.toneMapping=THREE.ACESFilmicToneMapping;rd.toneMappingExposure=1.05;
 rd.shadowMap.enabled=true;rd.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();
-const cam=new THREE.PerspectiveCamera(42,1,0.05,500);
+const cam=new THREE.PerspectiveCamera(42,1,0.5,320);
 const ctl=new THREE.OrbitControls(cam,cv);
 let need=3;const req=()=>{need=3};ctl.addEventListener('change',req);
 ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI/2-0.02;ctl.target.set(0,2.6,0);ctl.minDistance=3;ctl.maxDistance=80;
@@ -356,7 +356,7 @@ function walls(rooms,all,ops,base,h,lv,ext){
   const os=ops.filter(p=>p[0]===l.o&&p[1]===l.at&&p[2]<b&&p[3]>a).sort((p,q)=>p[2]-q[2]);
   const cuts=[...new Set(all.flatMap(r=>l.o==='h'?[r.x1,r.x2]:[r.y1,r.y2]).concat(STONEX.filter(q=>q[0]===l.o&&q[1]===l.at).flatMap(q=>[q[2],q[3]])))].filter(c=>c>a&&c<b);
   const W=(s,e,z1,z2)=>seg(l.o,l.at,s,e,base+z1,base+z2,sides(all,l.o,l.at,(s+e)/2,ext),20,lv);
-  const solid=(s,e)=>{const pts=[s,...cuts.filter(c=>c>s&&c<e),e];for(let i=0;i<pts.length-1;i++)W(pts[i]===a?a-10:pts[i],pts[i+1]===b?b+10:pts[i+1],0,h)};
+  const solid=(s,e)=>{const pts=[s,...cuts.filter(c=>c>s&&c<e),e];for(let i=0;i<pts.length-1;i++)W(pts[i]===a?a-9.6:pts[i],pts[i+1]===b?b+9.6:pts[i+1],0,h)};
   let cur=a;
   for(const p of os){
    if(p[2]>cur)solid(cur,p[2]);
@@ -568,6 +568,7 @@ function build(){
  const slab=GF.filter(r=>r.k!=='court'&&r.k!=='stair').concat([R(['','',542,500,620,760,'hall'])]);
  for(const r of slab){box(r.x1-14,r.y1-14,r.x2+14,r.y2+14,H,FL-2,r.k==='sit'?GREY:'#e9e7e1');mesh(r.x1-14,r.y1-14,r.x2+14,r.y2+14,FL-2,FL,TM('tile',r.x2-r.x1+28,r.y2-r.y1+28))}
  for(const [o,at,a,b,d] of ext(slab,slab))seg(o,at+d*14,a-14,b+14,H-10,FL-2,GREY,4,0,1);
+ box(904,486,927,774,H-10,FL-2,'#e9e7e1');seg('v',928,486,774,H-10,FL-2,GREY,4,0,1);
  const roofSet=GF.filter(r=>r.k!=='court'),railSet=roofSet.filter(r=>r.k!=='sit');
  railing(ext(railSet,railSet,v==='gf'?null:FF).map(q=>[q[0],q[1]+q[4]*6,q[2],q[3]]),FL,1);
  if(v!=='gf'){
@@ -710,11 +711,11 @@ $('#palb').onclick=()=>palShow($('#pal').hidden);$('#palx').onclick=()=>palShow(
 const wp={x:400,y:1460,yaw:0,pitch:0};const keys={};
 function place(){req();const b=st.lvl?FL:0;cam.position.set((wp.x-OX)*S,(b+160)*S,(wp.y-OZ)*S);cam.rotation.set(wp.pitch,wp.yaw,0,'YXZ')}
 function startWalk(){
- st.walk=true;st.cut=false;st.roof='flat';st.view='all';ctl.enabled=false;walkFov();
+ st.walk=true;cam.near=.08;st.cut=false;st.roof='flat';st.view='all';ctl.enabled=false;walkFov();
  Object.assign(wp,st.lvl?{x:465,y:560,yaw:Math.PI,pitch:0}:{x:350,y:1620,yaw:0,pitch:0});apply();place();
  document.querySelectorAll('[data-cam]').forEach(b=>b.setAttribute('aria-pressed',false));
 }
-function stopWalk(){st.walk=false;ctl.enabled=true;cam.fov=42;cam.updateProjectionMatrix();apply();view('aerial')}
+function stopWalk(){st.walk=false;ctl.enabled=true;cam.fov=42;cam.near=.5;cam.updateProjectionMatrix();apply();view('aerial')}
 $('#walk').onclick=()=>st.walk?stopWalk():startWalk();
 $('#lvl').onclick=()=>{st.lvl=1-st.lvl;Object.assign(wp,st.lvl?{x:465,y:560,yaw:Math.PI}:{x:480,y:600,yaw:Math.PI/2});sync();place()};
 const blocked=(x,y)=>{const b=st.lvl?FL:0;return x<-220||x>1140||y<-230||y>2030||coll.some(c=>c.lv===st.lvl&&c.z1<b+180&&c.z2>b+20&&x>c.x1-15&&x<c.x2+15&&y>c.y1-15&&y<c.y2+15)};
