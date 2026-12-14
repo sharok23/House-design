@@ -274,7 +274,7 @@ scene.fog=new THREE.Fog(lin('#dfeaf0'),70,170);
  box(-3000,2120,4000,2700,-46,-44,'#4b4d51',0,scene);box(-3000,2060,4000,2120,-46,-40,'#c9c6bf',0,scene);
  // planters with plants and small uplights
  const bed=(x1,y1,x2,y2,up)=>{box(x1,y1,x2,y2,-45,-12,'#2f3236',0,scene);box(x1+5,y1+5,x2-5,y2-5,-12,-10,'#3b2d22',0,scene);for(let x=x1+30;x<x2-10;x+=55)plant(x,(y1+y2)/2+rnd(-10,10),-10,rnd(1.2,1.6),0,scene);if(up)for(let x=x1+55;x<x2-20;x+=110)cyl(x,y2-12,-10,-4,4,4,BULB,scene,8)};
- bed(492,1420,900,1512,1);bed(30,1040,100,1320);
+ bed(500,1425,895,1500,1);bed(30,1040,100,1320);
  for(let y=-120;y<2000;y+=140){plant(-160,y,-44,rnd(1.6,2.2),0,scene);plant(1080,y,-44,rnd(1.6,2.2),0,scene)}
  for(let x=-120;x<1060;x+=130)plant(x,-200,-44,rnd(1.6,2.2),0,scene);
  palm(-220,1700,-44,.06,scene);palm(-200,850,-44,.04,scene);palm(1180,350,-44,-.05,scene);palm(1200,1150,-44,-.07,scene);
@@ -445,7 +445,7 @@ function furn(r,b,top,ceil){
   [a,c]=X(16,60);for(const s of [-1,1]){box(a,cy+s*105-22,c,cy+s*105+22,b,b+55,WOOD);cyl((a+c)/2,cy+s*105,b+55,b+80,9,7,BULB,group,12)}
   [a,c]=X(140,330);box(a,cy-130,c,cy+130,b,b+2,'#d6ccbb');
   [a,c]=e?[x1+12,x1+72]:[x2-72,x2-12];const wy=r.wy||[cy-80,cy+80];box(a,wy[0],c,wy[1],b,b+T(230),WOOD);
-  plant(e?x1+55:x2-60,r.py||(e?y2-60:y2-60),b,1.4,'#ece9e2');
+  plant(e?x1+40:x2-55,r.py||(e?y2-35:y2-50),b,1.4,'#ece9e2');
   down([[cx-80,cy-80],[cx+80,cy-80],[cx-80,cy+80],[cx+80,cy+80]]);
  }
  if(k==='wc'){
