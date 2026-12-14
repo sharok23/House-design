@@ -273,8 +273,8 @@ scene.fog=new THREE.Fog(lin('#dfeaf0'),70,170);
  box(30,1520,40,2060,-46,-42,'#3a3c40',0,scene);box(880,1520,890,2060,-46,-42,'#3a3c40',0,scene);
  box(-3000,2120,4000,2700,-46,-44,'#4b4d51',0,scene);box(-3000,2060,4000,2120,-46,-40,'#c9c6bf',0,scene);
  // planters with plants and small uplights
- const bed=(x1,y1,x2,y2,up)=>{box(x1,y1,x2,y2,-45,-12,'#2f3236',0,scene);box(x1+5,y1+5,x2-5,y2-5,-12,-10,'#3b2d22',0,scene);for(let x=x1+30;x<x2-10;x+=55)plant(x,(y1+y2)/2+rnd(-10,10),-10,rnd(1.2,1.6),0,scene);if(up)for(let x=x1+55;x<x2-20;x+=110)cyl(x,y2-12,-10,-4,4,4,BULB,scene,8)};
- bed(560,1245,900,1315,1);bed(30,1040,100,1320);
+ const bed=(x1,y1,x2,y2,up,zt=-12)=>{box(x1,y1,x2,y2,-45,zt,'#2f3236',0,scene);box(x1+5,y1+5,x2-5,y2-5,zt,zt+2,'#3b2d22',0,scene);for(let x=x1+30;x<x2-10;x+=55)plant(x,(y1+y2)/2+rnd(-10,10),zt+2,rnd(1.2,1.6),0,scene);if(up)for(let x=x1+55;x<x2-20;x+=110)cyl(x,y2-12,-10,-4,4,4,BULB,scene,8)};
+ bed(556,1240,900,1310,1,12);bed(30,1040,100,1320);
  for(let y=-120;y<2000;y+=140){plant(-160,y,-44,rnd(1.6,2.2),0,scene);plant(1080,y,-44,rnd(1.6,2.2),0,scene)}
  for(let x=-120;x<1060;x+=130)plant(x,-200,-44,rnd(1.6,2.2),0,scene);
  palm(-220,1700,-44,.06,scene);palm(-200,850,-44,.04,scene);palm(1180,350,-44,-.05,scene);palm(1200,1150,-44,-.07,scene);
@@ -515,7 +515,7 @@ function furn(r,b,top,ceil){
  if(k==='sit'){
   for(const x of [x1+4,x2-30]){box(x,y2-28,x+26,y2-2,b,H,WHITE)}
   chair(155,y1+75,b,.25);chair(265,y1+75,b,-.25);
-  cyl(210,y1+80,b,b+42,3,3,'#5e3820');cyl(210,y1+80,b+42,b+46,22,22,'#8e5a2b');for(const a of [0,2.1,4.2])box(210+Math.cos(a)*14-2,y1+80+Math.sin(a)*14-2,210+Math.cos(a)*14+2,y1+80+Math.sin(a)*14+2,b,b+42,'#5e3820');plant(210,y1+80,b+46,.35,'#ece9e2');
+  cyl(210,y1+80,b,b+42,3,3,'#5e3820');cyl(210,y1+80,b+42,b+46,22,22,'#8e5a2b');for(const a of [0,2.1,4.2])box(210+Math.cos(a)*14-2,y1+80+Math.sin(a)*14-2,210+Math.cos(a)*14+2,y1+80+Math.sin(a)*14+2,b,b+42,'#5e3820');
   plant(x1+40,y1+60,b,1.5,'#ece9e2');
   box(284,y1+10,294,y1+18,b+175,b+205,DARK);box(286,y1+18,292,y1+19,b+178,b+202,BULB);
   for(const x of [160,290,420,520])cyl(x,y1+80,b+H-13.5,b+H-12,5,5,BULB,group,10);
@@ -590,12 +590,12 @@ function build(){
  if(!st.cut){
   // rounded projecting frame around the front bedroom window (as in the photo)
   const rr=(sh,x1,z1,x2,z2,r,hole)=>{const p=hole?new THREE.Path():sh;p.moveTo(x1+r,z1);p.lineTo(x2-r,z1);p.quadraticCurveTo(x2,z1,x2,z1+r);p.lineTo(x2,z2-r);p.quadraticCurveTo(x2,z2,x2-r,z2);p.lineTo(x1+r,z2);p.quadraticCurveTo(x1,z2,x1,z2-r);p.lineTo(x1,z1+r);p.quadraticCurveTo(x1,z1,x1+r,z1);return p};
-  const fx1=130,fx2=470,fz1=FL+18,fz2=FL+H-12,fsh=new THREE.Shape();rr(fsh,fx1,fz1,fx2,fz2,55);fsh.holes.push(rr(null,fx1+22,fz1+22,fx2-22,fz2-22,38,1));
-  const fg=new THREE.ExtrudeGeometry(fsh,{depth:62*S,bevelEnabled:false,curveSegments:10});fg.scale(S,S,1);
+  const fx1=102,fx2=498,fz1=FL+6,fz2=FL+H-4,fsh=new THREE.Shape();rr(fsh,fx1,fz1,fx2,fz2,70);fsh.holes.push(rr(null,fx1+26,fz1+26,fx2-26,fz2-26,48,1));
+  const fg=new THREE.ExtrudeGeometry(fsh,{depth:80*S,bevelEnabled:false,curveSegments:10});fg.scale(S,S,1);
   const fm=new THREE.Mesh(fg,[M('#f1dcb0'),M('#d9bf92')]);fm.position.set(-OX*S,0,(1478-OZ)*S);fm.castShadow=fm.receiveShadow=true;group.add(fm);
-  {const ps=new THREE.Shape();rr(ps,fx1+20,fz1+20,fx2-20,fz2-20,40);const wh=new THREE.Path();wh.moveTo(175,FL+40);wh.lineTo(425,FL+40);wh.lineTo(425,FL+245);wh.lineTo(175,FL+245);wh.lineTo(175,FL+40);ps.holes.push(wh);
+  {const ps=new THREE.Shape();rr(ps,fx1+24,fz1+24,fx2-24,fz2-24,50);const wh=new THREE.Path();wh.moveTo(175,FL+40);wh.lineTo(425,FL+40);wh.lineTo(425,FL+245);wh.lineTo(175,FL+245);wh.lineTo(175,FL+40);ps.holes.push(wh);
    const pg=new THREE.ExtrudeGeometry(ps,{depth:4*S,bevelEnabled:false,curveSegments:12});pg.scale(S,S,1);const pm=new THREE.Mesh(pg,M('#c9b398'));pm.position.set(-OX*S,0,(1480-OZ)*S);pm.receiveShadow=true;group.add(pm)}
-  for(const x of [200,280,320,400])cyl(x,1520,fz2-23.5,fz2-22,5,5,BULB,group,10);
+  for(const x of [190,265,335,410])cyl(x,1530,fz2-27.5,fz2-26,5,5,BULB,group,10);
   // wood cladding on the wall behind the balcony, up to the roof
   box(480,1270,742,1274,FL,FL+H,TM('woodh',262,H));
   // boxed window with slats on the right
