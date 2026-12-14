@@ -593,7 +593,8 @@ function build(){
   const fx1=130,fx2=470,fz1=FL+18,fz2=FL+H-12,fsh=new THREE.Shape();rr(fsh,fx1,fz1,fx2,fz2,55);fsh.holes.push(rr(null,fx1+22,fz1+22,fx2-22,fz2-22,38,1));
   const fg=new THREE.ExtrudeGeometry(fsh,{depth:62*S,bevelEnabled:false,curveSegments:10});fg.scale(S,S,1);
   const fm=new THREE.Mesh(fg,[M('#f1dcb0'),M('#d9bf92')]);fm.position.set(-OX*S,0,(1478-OZ)*S);fm.castShadow=fm.receiveShadow=true;group.add(fm);
-  const TAN='#c9b398';box(fx1+22,1480,175,1483,fz1+22,fz2-22,TAN);box(425,1480,fx2-22,1483,fz1+22,fz2-22,TAN);box(175,1480,425,1483,fz1+22,FL+40,TAN);box(175,1480,425,1483,FL+245,fz2-22,TAN);
+  {const ps=new THREE.Shape();rr(ps,fx1+20,fz1+20,fx2-20,fz2-20,40);const wh=new THREE.Path();wh.moveTo(175,FL+40);wh.lineTo(425,FL+40);wh.lineTo(425,FL+245);wh.lineTo(175,FL+245);wh.lineTo(175,FL+40);ps.holes.push(wh);
+   const pg=new THREE.ExtrudeGeometry(ps,{depth:4*S,bevelEnabled:false,curveSegments:12});pg.scale(S,S,1);const pm=new THREE.Mesh(pg,M('#c9b398'));pm.position.set(-OX*S,0,(1480-OZ)*S);pm.receiveShadow=true;group.add(pm)}
   for(const x of [200,280,320,400])cyl(x,1520,fz2-23.5,fz2-22,5,5,BULB,group,10);
   // wood cladding on the wall behind the balcony, up to the roof
   box(480,1270,742,1274,FL,FL+H,TM('woodh',262,H));
