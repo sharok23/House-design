@@ -569,7 +569,7 @@ function build(){
  for(const [y,z] of [[1500,-15],[1530,-30]]){box(100,y,556,y+30,-45,z,'#d9d4ca');box(102,y+28,554,y+31,z-5,z-3,BULB)}
  if(!cutG&&(v!=='gf'||roofOn)){
   box(60,1230,960,1508,H-12,FL-3,WHITE);box(60,1508,960,1526,H-14,FL+2,GREY);box(42,1230,60,1526,H-14,FL+2,GREY);box(960,1230,978,1526,H-14,FL+2,GREY);
-  pillar(905,1478,931,1504,0,H);
+  box(893,1466,943,1516,-46,-36,'#d9d4ca');pillar(905,1478,931,1504,-36,H);
   for(const x of [580,730,870])cyl(x,1470,H-13.5,H-12,5,5,BULB,group,10);
  }
  const ceil0=!cutG&&(v!=='gf'||roofOn);
