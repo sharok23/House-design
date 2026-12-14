@@ -74,7 +74,7 @@ body.palopen .note{display:none}
   <button data-view="all">Whole house</button><button data-view="gf">Ground floor</button><button data-view="ff">First floor</button><button id="palb">Colours</button>
  </div>
  <div class="grp">
-  <button id="mood">Evening</button><button id="roof">Flat roof</button><button id="cut">Low walls</button><button id="lab">Labels</button>
+  <button id="mood">Evening</button><button id="roof">Flat roof</button><button id="cut">Low walls</button><button id="lab">Labels</button><button id="carb">Car</button>
  </div>
  <div class="grp">
   <button data-cam="aerial">3D</button><button data-cam="top">Top</button><button data-cam="front">Front</button><button id="walk">Walk</button>
@@ -134,9 +134,9 @@ FF[8].wy=[1205,1285];GF[2].py=40;
 // [orientation, line, from, to, type, sill, head]
 const GO=[
  ['v',182,75,155,'door'],['h',60,100,180,'door'],['h',360,250,420,'open'],
- ['h',360,565,645,'door'],['v',542,375,495,'open'],['h',360,665,735,'door'],
- ['v',542,505,755,'open'],['v',542,775,885,'open'],
- ['h',900,565,645,'door'],['h',900,665,735,'door'],['h',690,380,532,'open'],['h',1010,385,530,'open'],
+ ['h',360,565,645,'door'],['h',360,665,735,'door'],
+ ['v',542,375,495,'open'],['v',542,505,755,'open'],['v',542,775,885,'open'],
+ ['h',900,565,645,'door'],['h',900,665,735,'door'],['h',690,380,542,'open'],['h',1010,385,530,'open'],
  ['h',1340,300,400,'main'],
  ['v',0,150,270,'win',100,210],['h',60,280,440,'win',110,210],['v',0,420,630,'win',75,220],
  ['h',0,650,800,'win',75,220],['v',914,120,280,'win',75,220],['v',914,400,460,'win',160,210],
@@ -543,7 +543,7 @@ function level(rooms,ops,base,h,lv,labels,extc,ceil){
  walls(rooms.filter(r=>r.k!=='sit'&&r.k!=='bal'),rooms,ops,base,h,lv,extc);
 }
 
-const st={view:'all',roof:'flat',cut:false,lab:true,walk:false,lvl:0,mood:'eve'};
+const st={view:'all',roof:'flat',cut:false,lab:true,walk:false,lvl:0,mood:'eve',car:true};
 const ROOFS=['flat','tile','none'],ROOFN={tile:'Tiled roof',flat:'Flat roof',none:'No roof'};
 function build(){
  for(const c of group.children)if(c.isSprite)c.material.dispose();
@@ -557,6 +557,7 @@ function build(){
   box(905,1478,931,1504,0,H-12,WHITE);
   for(const x of [580,730,870])cyl(x,1470,H-13.5,H-12,5,5,BULB,group,10);
  }
+ if(st.car)car(725,1575);
  const ceil0=!cutG&&(v!=='gf'||roofOn);
  level(GF,GO,0,cutG?cutH:H,0,st.lab&&v==='gf',WHITE,ceil0);
  if(v==='gf'&&!roofOn)return;
@@ -621,6 +622,30 @@ function build(){
  }
 }
 
+// small hatchback parked on the driveway, nose towards the house
+const CARP=new THREE.MeshStandardMaterial({color:lin('#9e1b26'),metalness:.55,roughness:.28});
+const CARL=new THREE.MeshBasicMaterial({color:lin('#fff4dc'),toneMapped:false}),CART=new THREE.MeshBasicMaterial({color:lin('#d0101a'),toneMapped:false});
+function car(cx,y0){
+ const W=82,L=365,g=-44;
+ const side=(pts,w,mat,bev)=>{const sh=new THREE.Shape();sh.moveTo(pts[0][0],pts[0][1]);for(const q of pts.slice(1))q.length>2?sh.quadraticCurveTo(q[0],q[1],q[2],q[3]):sh.lineTo(q[0],q[1]);
+  const ge=new THREE.ExtrudeGeometry(sh,{depth:2*w-2*bev,bevelEnabled:true,bevelSize:bev,bevelThickness:bev,bevelSegments:3,curveSegments:8});ge.scale(S,S,S);
+  const m=new THREE.Mesh(ge,mat);m.rotation.y=-Math.PI/2;m.position.copy(P3(cx+w-bev,y0,g));m.castShadow=m.receiveShadow=!mat.transparent;group.add(m)};
+ side([[4,24],[0,58],[2,70,18,74],[105,84],[L-30,90],[L,86,L,74],[L,30],[L,22,L-10,22],[12,22],[4,22,4,24]],W,CARP,6);
+ side([[104,84],[160,134],[166,140,178,140],[298,140],[312,140,318,132],[L-6,94],[L-30,90]],W-6,M('#1b232b',.9),3);
+ side([[160,136],[166,143,178,143],[298,143],[312,143,318,134],[312,136],[178,138]],W-3,CARP,2);
+ for(const sx of [-1,1])box(cx+sx*(W-4)-2,y0+206,cx+sx*(W-4)+2,y0+214,g+86,g+138,CARP);
+ const B=(a,b,y1,y2,z1,z2,m)=>box(cx+a,y0+y1,cx+b,y0+y2,g+z1,g+z2,m);
+ B(-W+2,W-2,-9,6,18,34,'#202224');B(-W+2,W-2,L-6,L+9,18,34,'#202224');
+ B(-W+10,-W+38,-7,-5,52,62,CARL);B(W-38,W-10,-7,-5,52,62,CARL);
+ B(-W+8,-W+30,L+5,L+7,56,72,CART);B(W-30,W-8,L+5,L+7,56,72,CART);
+ B(-26,26,-11,-9,36,46,'#e8e6e0');B(-26,26,L+9,L+11,40,50,'#e8e6e0');
+ for(const sx of [-1,1])B(sx>0?W:-W-8,sx>0?W+8:-W,112,124,88,96,'#202224');
+ for(const sx of [-1,1])for(const wy of [64,L-70]){
+  const w=new THREE.Mesh(new THREE.CylinderGeometry(.31,.31,.2,24),M('#1a1a1a'));w.rotation.z=Math.PI/2;w.position.copy(P3(cx+sx*(W-4),y0+wy,g+31));w.castShadow=true;group.add(w);
+  const r=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.22,16),M('#b8bcc2'));r.rotation.z=Math.PI/2;r.position.copy(w.position);group.add(r)}
+ coll.push({x1:cx-W,y1:y0,x2:cx+W,y2:y0+L,z1:-45,z2:150,lv:0});
+}
+
 // lighting moods
 function mood(){
  const ev=st.mood==='eve';
@@ -629,7 +654,7 @@ function mood(){
  sun.color.set(ev?0xffb37a:0xfff0d8);sun.intensity=ev?.55:1.3;
  sun.position.set(...(ev?[-12,7,16]:[14,22,12]));
  rd.toneMappingExposure=ev?1.15:1.05;
- GLASS.emissiveIntensity=ev?.55:0;GLASS.envMap=ENV[st.mood];GLASS.envMapIntensity=1.4;GLASS.needsUpdate=true;
+ GLASS.emissiveIntensity=ev?.55:0;CARP.envMap=ENV[st.mood];CARP.needsUpdate=true;GLASS.envMap=ENV[st.mood];GLASS.envMapIntensity=1.4;GLASS.needsUpdate=true;
  for(const k in mats){const m=mats[k];if(m.map&&(m.map.image===TX.tile.image||m.map.image===TX.pave.image)){m.envMap=ENV[st.mood];m.envMapIntensity=.35;m.needsUpdate=true}}
  const ff=st.view!=='gf'||st.walk;
  for(const l of LAMPS)l.intensity=ev&&(l.f===0||ff)?1.1:0;
@@ -647,7 +672,7 @@ function sync(){
  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===st.view));
  $('#roof').textContent=ROOFN[st.roof];$('#roof').setAttribute('aria-pressed',st.roof!=='none');
  $('#cut').setAttribute('aria-pressed',st.cut);
- $('#lab').setAttribute('aria-pressed',st.lab);$('#walk').setAttribute('aria-pressed',st.walk);
+ $('#lab').setAttribute('aria-pressed',st.lab);$('#carb').setAttribute('aria-pressed',st.car);$('#walk').setAttribute('aria-pressed',st.walk);
  $('#pad').hidden=!st.walk;document.body.classList.toggle('walk',st.walk);padPos();$('#lvl').textContent=st.lvl?'Go downstairs':'Go upstairs';
 }
 function apply(){sync();build();mood()}
@@ -656,6 +681,7 @@ document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{st.view=b.dat
 $('#roof').onclick=()=>{st.roof=ROOFS[(ROOFS.indexOf(st.roof)+1)%3];if(st.roof!=='none')st.cut=false;apply()};
 $('#cut').onclick=()=>{st.cut=!st.cut;if(st.cut)st.roof='none';apply()};
 $('#lab').onclick=()=>{st.lab=!st.lab;apply()};
+$('#carb').onclick=()=>{st.car=!st.car;apply()};
 $('#mood').onclick=()=>{st.mood=st.mood==='eve'?'day':'eve';mood()};
 document.querySelectorAll('[data-cam]').forEach(b=>b.onclick=()=>{if(st.walk)stopWalk();view(b.dataset.cam)});
 
